@@ -250,7 +250,7 @@ for(let i=0;i<N;i++){
  pts.push({p:P[i%P.length],x:Math.cos(t)*r,y:y*.9,z:Math.sin(t)*r});
 }
 orbit.innerHTML=pts.map((q,i)=>`<button class="it" data-id="${q.p.id}" data-i="${i}" aria-label="${esc(q.p.n)}"><img src="${src(q.p)}" alt=""><span class="tag caps">${esc(q.p.n)}</span></button>`).join('');
-orbit.insertAdjacentHTML('beforeend','<button class="core" id="core" aria-label="Shop all Pilate Hottie"><img src="img/heart.webp" alt="Pilate Hottie heart logo"><svg class="lt" viewBox="0 0 100 100" aria-hidden="true"><defs><filter id="ltf"><feDropShadow dx="0" dy=".5" stdDeviation=".5" flood-color="#9b3f63" flood-opacity=".45"/></filter></defs><g filter="url(#ltf)" fill="#fff"><text x="50" y="44" font-size="7.6" letter-spacing="1.4" text-anchor="middle">PILATE</text><text x="50" y="55" font-size="7.6" letter-spacing="1.4" text-anchor="middle">HOTTIE</text><text class="tw" x="50" y="34" font-size="6" text-anchor="middle">✦</text><text class="tw b" x="50" y="66" font-size="4.5" text-anchor="middle">✦</text></g></svg></button>');
+orbit.insertAdjacentHTML('beforeend','<button class="core" id="core" aria-label="Shop all Pilate Hottie"><img src="img/heart.webp" alt="Pilate Hottie heart logo"><svg class="lt" viewBox="0 0 100 100" aria-hidden="true"><defs><filter id="ltf"><feDropShadow dx="0" dy=".5" stdDeviation=".5" flood-color="#9b3f63" flood-opacity=".45"/></filter></defs><g filter="url(#ltf)" fill="#fff"><text x="50" y="45.5" font-size="7.6" letter-spacing="1.4" text-anchor="middle">PILATE</text><text x="50" y="56.5" font-size="7.6" letter-spacing="1.4" text-anchor="middle">HOTTIE</text></g></svg></button>');
 const core=$('#core');
 const els=[...orbit.querySelectorAll('.it')];
 let rot=0,tilt=-.12,vel=.0016,drag=null,moved=0,mx=0,my=0;
