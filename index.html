@@ -238,10 +238,10 @@ const save=()=>{try{localStorage.setItem('ph_bag',JSON.stringify(bag))}catch(e){
 /* orbit */
 const orbit=$('#orbit');
 const pts=[];
-const N=22,R=()=>Math.min(innerWidth*.9,innerHeight*1.05)*.34;
+const N=P.length,R=()=>Math.min(innerWidth*.9,innerHeight*1.05)*.4;
 for(let i=0;i<N;i++){
  const y=1-(i+.5)/N*2,r=Math.sqrt(1-y*y),t=i*2.399963;
- pts.push({p:P[i%P.length],x:Math.cos(t)*r,y:y*.82,z:Math.sin(t)*r});
+ pts.push({p:P[i%P.length],x:Math.cos(t)*r,y:y*.9,z:Math.sin(t)*r});
 }
 orbit.innerHTML=pts.map((q,i)=>`<button class="it" data-id="${q.p.id}" data-i="${i}" aria-label="${esc(q.p.n)}"><img src="${src(q.p)}" alt=""><span class="tag caps">${esc(q.p.n)}</span></button>`).join('');
 const els=[...orbit.children];
@@ -250,7 +250,7 @@ const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
 if(reduce)vel=0;
 function frame(){
  if(!drag){rot+=vel;vel+=((reduce?0:.0016)-vel)*.02}
- const W=innerWidth,H=innerHeight,ph=W<700,cx=W/2+mx*20,cy=H*(ph?.5:.52)+my*14,rx=ph?W*.37:R(),ry=ph?Math.min(H*.3,W*.8):R(),f=2.4;
+ const W=innerWidth,H=innerHeight,ph=W<700,cx=W/2+mx*20,cy=H*(ph?.5:.52)+my*14,rx=ph?W*.4:R(),ry=ph?Math.min(H*.33,W*.85):R(),f=2.4;
  const ct=Math.cos(tilt),st=Math.sin(tilt),cr=Math.cos(rot),sr=Math.sin(rot);
  pts.forEach((q,i)=>{
   const x=q.x*cr+q.z*sr,z0=-q.x*sr+q.z*cr,y=q.y*ct-z0*st,z=q.y*st+z0*ct;
