@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Pilate Hottie</title>
+<link rel="icon" href="img/heart.webp" type="image/webp">
 <meta name="claude:search" content="An online store for Pilate Hottie, a women's Pilates brand selling sweat proof leggings, modest tops, grip socks, mats, towels, earbuds and a speaker on preorder. Products float in a slowly spinning orbit on a grainy pink field, with a grid view, a frosted glass menu, product cards with size and color, and a bag drawer that checks out through a payment link. It resembles a minimal streetwear web store.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Syncopate:wght@700&family=Inter+Tight:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -68,8 +69,10 @@ button{cursor:pointer;border:0;background:none}
 .it img{width:100%;height:100%;object-fit:contain;pointer-events:none;user-select:none;-webkit-user-drag:none}
 .it .tag{position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);white-space:nowrap;opacity:0;transition:opacity .2s;background:rgba(255,248,250,.86);padding:5px 10px;border-radius:20px}
 .it:hover .tag,.it:focus-visible .tag{opacity:1}
+.core{position:absolute;left:0;top:0;width:clamp(120px,15vw,190px);height:clamp(120px,15vw,190px);margin:calc(clamp(120px,15vw,190px)/-2) 0 0 calc(clamp(120px,15vw,190px)/-2);padding:0;background:none;will-change:transform;filter:drop-shadow(0 18px 28px rgba(150,60,95,.28))}
+.core img{width:100%;height:100%;object-fit:contain;pointer-events:none;user-select:none;-webkit-user-drag:none}
 .hint{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);z-index:6;color:rgba(26,18,22,.55);pointer-events:none}
-@media(max-width:600px){.it{width:92px;height:92px;margin:-46px 0 0 -46px}.note{display:none}.hint{bottom:auto;top:84px;white-space:nowrap;font-size:10.5px}.top{padding:18px 16px}.logo{font-size:15px;letter-spacing:.26em}.dock{left:16px;bottom:max(18px,env(safe-area-inset-bottom))}}
+@media(max-width:600px){.core{width:118px;height:118px;margin:-59px 0 0 -59px}.it{width:92px;height:92px;margin:-46px 0 0 -46px}.note{display:none}.hint{bottom:auto;top:84px;white-space:nowrap;font-size:10.5px}.top{padding:18px 16px}.logo{font-size:15px;letter-spacing:.26em}.dock{left:16px;bottom:max(18px,env(safe-area-inset-bottom))}}
 </style>
 <main id="orbit" class="orbit" aria-label="Product orbit"></main>
 <div class="hint mono" id="hint">Drag to spin · tap to shop</div>
@@ -244,7 +247,9 @@ for(let i=0;i<N;i++){
  pts.push({p:P[i%P.length],x:Math.cos(t)*r,y:y*.9,z:Math.sin(t)*r});
 }
 orbit.innerHTML=pts.map((q,i)=>`<button class="it" data-id="${q.p.id}" data-i="${i}" aria-label="${esc(q.p.n)}"><img src="${src(q.p)}" alt=""><span class="tag caps">${esc(q.p.n)}</span></button>`).join('');
-const els=[...orbit.children];
+orbit.insertAdjacentHTML('beforeend','<button class="core" id="core" aria-label="Shop all Pilate Hottie"><img src="img/heart.webp" alt="Pilate Hottie heart logo"></button>');
+const core=$('#core');
+const els=[...orbit.querySelectorAll('.it')];
 let rot=0,tilt=-.12,vel=.0016,drag=null,moved=0,mx=0,my=0;
 const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
 if(reduce)vel=0;
@@ -261,6 +266,9 @@ function frame(){
   e.style.zIndex=Math.round((z+2)*100);
   e.style.opacity=(z<-.6?.55:1);
  });
+ const tt=performance.now()/1000;
+ core.style.transform=`translate(${cx}px,${cy+(reduce?0:Math.sin(tt*1.1)*6)}px) rotate(${reduce?0:Math.sin(tt*.7)*4}deg)`;
+ core.style.zIndex=200;
  requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
@@ -274,7 +282,7 @@ orbit.addEventListener('pointermove',e=>{
 const endDrag=e=>{
  if(!drag)return;
  orbit.classList.remove('drag');
- if(moved<6){const t=document.elementsFromPoint(e.clientX,e.clientY).find(n=>n.classList&&n.classList.contains('it'));if(t)go(t.dataset.id)}
+ if(moved<6){const hit=document.elementsFromPoint(e.clientX,e.clientY),t=hit.find(n=>n.classList&&n.classList.contains('it'));if(t)go(t.dataset.id);else if(hit.includes(core)){cat='All';location.hash='shop'}}
  drag=null;
 };
 orbit.addEventListener('pointerup',endDrag);orbit.addEventListener('pointercancel',()=>{drag=null;orbit.classList.remove('drag')});
