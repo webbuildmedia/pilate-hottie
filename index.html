@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Pilate Hottie</title>
 <meta name="claude:search" content="An online store for Pilate Hottie, a women's Pilates brand selling sweat proof leggings, modest tops, grip socks, mats, towels, earbuds and a speaker on preorder. Products float in a slowly spinning orbit on a grainy pink field, with a grid view, a frosted glass menu, product cards with size and color, and a bag drawer that checks out through a payment link. It resembles a minimal streetwear web store.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -69,7 +69,7 @@ button{cursor:pointer;border:0;background:none}
 .it .tag{position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);white-space:nowrap;opacity:0;transition:opacity .2s;background:rgba(255,248,250,.86);padding:5px 10px;border-radius:20px}
 .it:hover .tag,.it:focus-visible .tag{opacity:1}
 .hint{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);z-index:6;color:rgba(26,18,22,.55);pointer-events:none}
-@media(max-width:600px){.it{width:72px;height:72px;margin:-36px 0 0 -36px}.note{display:none}}
+@media(max-width:600px){.it{width:92px;height:92px;margin:-46px 0 0 -46px}.note{display:none}.hint{bottom:auto;top:84px;white-space:nowrap;font-size:10.5px}.top{padding:18px 16px}.logo{font-size:15px;letter-spacing:.26em}.dock{left:16px;bottom:max(18px,env(safe-area-inset-bottom))}}
 </style>
 <main id="orbit" class="orbit" aria-label="Product orbit"></main>
 <div class="hint mono" id="hint">Drag to spin · tap to shop</div>
@@ -250,13 +250,13 @@ const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
 if(reduce)vel=0;
 function frame(){
  if(!drag){rot+=vel;vel+=((reduce?0:.0016)-vel)*.02}
- const cx=innerWidth/2+mx*20,cy=innerHeight*.52+my*14,rad=R(),f=2.4;
+ const W=innerWidth,H=innerHeight,ph=W<700,cx=W/2+mx*20,cy=H*(ph?.5:.52)+my*14,rx=ph?W*.37:R(),ry=ph?Math.min(H*.3,W*.8):R(),f=2.4;
  const ct=Math.cos(tilt),st=Math.sin(tilt),cr=Math.cos(rot),sr=Math.sin(rot);
  pts.forEach((q,i)=>{
   const x=q.x*cr+q.z*sr,z0=-q.x*sr+q.z*cr,y=q.y*ct-z0*st,z=q.y*st+z0*ct;
   const s=f/(f-z*.8),bl=Math.max(0,Math.abs(z)-.35)*7;
   const e=els[i];
-  e.style.transform=`translate(${cx+x*rad*s}px,${cy+y*rad*s}px) scale(${(.45+.45*s).toFixed(3)})`;
+  e.style.transform=`translate(${cx+x*rx*s}px,${cy+y*ry*s}px) scale(${(.45+.45*s).toFixed(3)})`;
   e.style.filter=bl>.2?`blur(${bl.toFixed(1)}px)`:'none';
   e.style.zIndex=Math.round((z+2)*100);
   e.style.opacity=(z<-.6?.55:1);
