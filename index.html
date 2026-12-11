@@ -70,7 +70,11 @@ button{cursor:pointer;border:0;background:none}
 .it .tag{position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);white-space:nowrap;opacity:0;transition:opacity .2s;background:rgba(255,248,250,.86);padding:5px 10px;border-radius:20px}
 .it:hover .tag,.it:focus-visible .tag{opacity:1}
 .core{position:absolute;left:0;top:0;width:clamp(120px,15vw,190px);height:clamp(120px,15vw,190px);margin:calc(clamp(120px,15vw,190px)/-2) 0 0 calc(clamp(120px,15vw,190px)/-2);padding:0;background:none;will-change:transform;filter:drop-shadow(0 18px 28px rgba(150,60,95,.28))}
-.core img{width:100%;height:100%;object-fit:contain;pointer-events:none;user-select:none;-webkit-user-drag:none}
+.core img{position:relative;width:100%;height:100%;object-fit:contain;pointer-events:none;user-select:none;-webkit-user-drag:none}
+.core .ring{position:absolute;left:-55%;top:-55%;width:210%;height:210%;pointer-events:none;overflow:visible}
+.core .rt{font:700 22px Syncopate,sans-serif;fill:#fff;letter-spacing:3px}
+.core .front{filter:drop-shadow(0 0 5px rgba(255,105,160,.85)) drop-shadow(0 0 1px rgba(160,40,90,.6))}
+.core .back{opacity:.5;filter:blur(.6px) drop-shadow(0 0 4px rgba(255,105,160,.6))}
 .hint{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);z-index:6;color:rgba(26,18,22,.55);pointer-events:none}
 @media(max-width:600px){.core{width:118px;height:118px;margin:-59px 0 0 -59px}.it{width:92px;height:92px;margin:-46px 0 0 -46px}.note{display:none}.hint{bottom:auto;top:84px;white-space:nowrap;font-size:10.5px}.top{padding:18px 16px}.logo{font-size:15px;letter-spacing:.26em}.dock{left:16px;bottom:max(18px,env(safe-area-inset-bottom))}}
 </style>
@@ -247,7 +251,11 @@ for(let i=0;i<N;i++){
  pts.push({p:P[i%P.length],x:Math.cos(t)*r,y:y*.9,z:Math.sin(t)*r});
 }
 orbit.innerHTML=pts.map((q,i)=>`<button class="it" data-id="${q.p.id}" data-i="${i}" aria-label="${esc(q.p.n)}"><img src="${src(q.p)}" alt=""><span class="tag caps">${esc(q.p.n)}</span></button>`).join('');
-orbit.insertAdjacentHTML('beforeend','<button class="core" id="core" aria-label="Shop all Pilate Hottie"><img src="img/heart.webp" alt="Pilate Hottie heart logo"></button>');
+const RD='M44 200 a156 52 0 1 0 312 0 a156 52 0 1 0 -312 0';
+const ring=(w,a,i,h)=>`<g transform="rotate(${a} 200 200)"><g clip-path="url(#c${h})"><path id="r${h}${i}" d="${RD}" fill="none" stroke="rgba(255,255,255,.6)" stroke-width="1.3"/>${[0,1].map(k=>`<text class="rt" lengthAdjust="spacing"><textPath href="#r${h}${i}" data-k="${k}">${w} ✦ ${w} ✦ ${w} ✦ </textPath></text>`).join('')}</g></g>`;
+const rings=h=>`<svg class="ring ${h==='b'?'back':'front'}" viewBox="0 0 400 400" aria-hidden="true"><defs><clipPath id="c${h}" clipPathUnits="userSpaceOnUse"><rect x="-50" y="${h==='b'?-50:200}" width="500" height="250"/></clipPath></defs>${ring('PILATE',-26,0,h)}${ring('HOTTIE',26,1,h)}</svg>`;
+orbit.insertAdjacentHTML('beforeend',`<button class="core" id="core" aria-label="Shop all Pilate Hottie">${rings('b')}<img src="img/heart.webp" alt="Pilate Hottie heart logo">${rings('f')}</button>`);
+const tps=[...document.querySelectorAll('.core textPath')].map(tp=>{const L=document.getElementById(tp.getAttribute('href').slice(1)).getTotalLength();tp.parentNode.setAttribute('textLength',(L*.995).toFixed(1));return {tp,L,k:+tp.dataset.k}});
 const core=$('#core');
 const els=[...orbit.querySelectorAll('.it')];
 let rot=0,tilt=-.12,vel=.0016,drag=null,moved=0,mx=0,my=0;
@@ -269,6 +277,8 @@ function frame(){
  const tt=performance.now()/1000;
  core.style.transform=`translate(${cx}px,${cy+(reduce?0:Math.sin(tt*1.1)*6)}px) rotate(${reduce?0:Math.sin(tt*.7)*4}deg)`;
  core.style.zIndex=200;
+ const off=reduce?0:(tt*34);
+ for(const q of tps){const o=off%q.L;q.tp.setAttribute('startOffset',(q.k?o-q.L:o).toFixed(1))}
  requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
